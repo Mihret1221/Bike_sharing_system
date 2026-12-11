@@ -1,5 +1,3 @@
-# Cabit Backend
-
 <div align="center">
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -10,7 +8,7 @@
 
 </div>
 
-Cabit Backend is a TypeScript/Express API for a QR-basedride and fare management platform. It handles user onboarding, KYC, payments, QR code-based trip lifecycle management, and admin operations for a transport service.
+Bike-sharing system is a TypeScript/Express API for a QR-basedride and fare management platform. It handles user onboarding, KYC, payments, QR code-based trip lifecycle management, and admin operations for a transport service.
 
 ## Overview
 
@@ -290,10 +288,3 @@ The middleware validates the JWT and checks whether the token is still active an
 - Some payment and KYC flows are still partially mocked or require provider-specific implementation details.
 - The project is suitable for active development, but production hardening is recommended before deployment.
 
-## License
-
-This project is licensed under the ISC license, as declared in `package.json`.
-
-## Maintainer
-
-No author metadata is currently defined in `package.json`. If this project is meant for team ownership, update the `author` field and add a maintainer section accordingly.
