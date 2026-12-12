@@ -55,7 +55,8 @@ export const getAllUsers = async (req: Request, res: Response) => {
 
 export const getUserById = async (req: Request, res: Response) => {
   try {
-    const userId = parseInt(req.params.id || "");
+    const userIdParam = req.params.id;
+    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] || "" : userIdParam || "");
 
     if (isNaN(userId)) {
       return res.status(400).json({ error: "Invalid user ID" });
@@ -93,7 +94,8 @@ export const getUserById = async (req: Request, res: Response) => {
 
 export const deleteUser = async (req: Request, res: Response) => {
   try {
-    const userId = parseInt(req.params.id || "");
+    const userIdParam = req.params.id;
+    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] || "" : userIdParam || "");
 
     if (isNaN(userId)) {
       return res.status(400).json({ error: "Invalid user ID" });
@@ -131,7 +133,8 @@ export const deleteUser = async (req: Request, res: Response) => {
  */
 export const restoreUser = async (req: Request, res: Response) => {
   try {
-    const userId = parseInt(req.params.id || "");
+    const userIdParam = req.params.id;
+    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] || "" : userIdParam || "");
 
     if (isNaN(userId)) {
       return res.status(400).json({ error: "Invalid user ID" });

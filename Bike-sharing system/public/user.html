@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08120f" />
+    <title>Cabit | Your rides</title>
+    <link rel="stylesheet" href="/user.css" />
+  </head>
+  <body>
+    <header class="user-header">
+      <a class="brand" href="/" aria-label="Cabit operations dashboard">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><strong>Cabit</strong><small>Bike sharing</small></span>
+      </a>
+      <div class="header-actions">
+        <span id="user-greeting" class="user-greeting"></span>
+        <button id="user-auth-button" class="outline-button">Sign in</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Your ride, your way</p>
+          <h1>Move freely.<br /><span>Ride Cabit.</span></h1>
+          <p class="hero-description">Start a trip by entering the code on your bike's QR label. Your ride history and fare details are always close by.</p>
+          <a class="hero-link" href="#ride">Start a ride <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="bike">
+            <svg viewBox="0 0 360 250" fill="none">
+              <circle cx="78" cy="177" r="52" stroke="currentColor" stroke-width="8"/>
+              <circle cx="282" cy="177" r="52" stroke="currentColor" stroke-width="8"/>
+              <path d="M78 177 130 86l58 91H78Zm58-91h43m-24 0 67 91m-67-91-48 91m115 0 31-87h29m-65 0h-26m-16-18h31" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="floating-tag"><span></span> Ready when you are</div>
+        </div>
+      </section>
+
+      <section class="content" id="ride">
+        <div class="section-heading">
+          <div><p class="eyebrow">Your account</p><h2>Your rides at a glance</h2></div>
+          <p>Sign in or create an account to manage your trips.</p>
+        </div>
+
+        <div class="portal-grid">
+          <article class="card auth-card" id="auth-card">
+            <div class="card-heading">
+              <div><p class="eyebrow" id="auth-eyebrow">Welcome to Cabit</p><h3 id="auth-title">Sign in to ride</h3></div>
+              <span class="heading-icon" aria-hidden="true">↗</span>
+            </div>
+
+            <form id="user-login-form">
+              <label for="login-phone">Phone number</label>
+              <input id="login-phone" name="phone" type="tel" autocomplete="tel" placeholder="09XXXXXXXX" required />
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
+              <button type="submit" class="primary-button">Sign in</button>
+              <p class="form-message" id="login-message" role="alert"></p>
+            </form>
+
+            <form id="user-register-form" class="hidden">
+              <label for="register-name">Full name</label>
+              <input id="register-name" name="name" autocomplete="name" placeholder="Your name" required />
+              <label for="register-phone">Phone number</label>
+              <input id="register-phone" name="phone_number" type="tel" autocomplete="tel" placeholder="09XXXXXXXX" required />
+              <label for="register-email">Email</label>
+              <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              <label for="register-national-id">National ID</label>
+              <input id="register-national-id" name="national_id" placeholder="Your national ID" required />
+              <label for="register-password">Password</label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+              <p class="field-hint">Use at least 8 characters with an uppercase letter, a lowercase letter, and a number.</p>
+              <button type="submit" class="primary-button">Create account</button>
+              <p class="form-message" id="register-message" role="alert"></p>
+            </form>
+
+            <p class="auth-switch" id="auth-switch">New to Cabit? <button type="button" id="show-register">Create an account</button></p>
+          </article>
+
+          <div class="ride-column">
+            <article class="card start-card">
+              <div class="card-heading">
+                <div><p class="eyebrow">Ready to go</p><h3>Start a trip</h3></div>
+                <span class="heading-icon lime" aria-hidden="true">⌁</span>
+              </div>
+              <p class="card-copy">Scan the QR code on your bike with your phone, then enter its QR value below to unlock your trip.</p>
+              <form id="start-trip-form">
+                <label for="qr-value-input">Bike QR value</label>
+                <div class="input-action">
+                  <input id="qr-value-input" name="qr_value" autocomplete="off" placeholder="Enter QR value" required />
+                  <button type="submit" class="primary-button">Start trip</button>
+                </div>
+                <p class="form-message" id="trip-message" role="alert"></p>
+              </form>
+              <div class="trip-note"><span>i</span><p>When you arrive, ask an attendant to scan the bike and end your trip.</p></div>
+            </article>
+
+            <article class="card active-card hidden" id="active-trip-card">
+              <div class="active-topline"><span class="status-pill">Trip in progress</span><span id="active-trip-id"></span></div>
+              <h3 id="active-device"></h3>
+              <p id="active-start-time"></p>
+              <small>Return the bike to an attendant to end your trip.</small>
+            </article>
+          </div>
+        </div>
+
+        <section class="history-section">
+          <div class="section-heading history-heading">
+            <div><p class="eyebrow">The journey so far</p><h2>Trip history</h2></div>
+            <button type="button" class="outline-button" id="refresh-history">Refresh history</button>
+          </div>
+          <article class="card history-card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Bike</th><th>Date</th><th>Duration</th><th>Fare</th><th>Status</th></tr></thead>
+                <tbody id="history-body"><tr><td colspan="5" class="empty">Sign in to see your rides.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <footer><span class="brand-mark small">C</span><span>Every ride moves you forward.</span><a href="/">Operations dashboard</a></footer>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/user.js"></script>
+  </body>
+</html>

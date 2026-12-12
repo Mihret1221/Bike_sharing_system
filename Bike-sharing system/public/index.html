@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08120f" />
+    <title>Cabit | Operations</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><path d="M13 30V16l7-6 7 6v14M8 30h24M10 20h20M16 30v-7h8v7" /></svg>
+          </div>
+          <div>
+            <strong>Cabit</strong>
+            <span>Bike operations</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="overview">
+            <span class="nav-icon">⌂</span><span>Overview</span>
+          </button>
+          <button class="nav-item" data-view="trips">
+            <span class="nav-icon">↗</span><span>Trips</span>
+          </button>
+          <button class="nav-item" data-view="devices">
+            <span class="nav-icon">▦</span><span>Devices</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-status">
+          <span class="status-dot"></span>
+          <div><strong>System online</strong><small id="db-status">API connected</small></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operations dashboard</p>
+            <h1 id="page-title">Overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <a class="portal-link" href="/user">Ride with Cabit</a>
+            <button class="icon-button" id="refresh-button" title="Refresh data" aria-label="Refresh data">↻</button>
+            <button class="admin-button" id="admin-button">
+              <span class="avatar">A</span>
+              <span id="admin-label">Admin sign in</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="content" id="overview-view">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-label"><span>Active trips</span><span class="stat-icon lime">↗</span></div>
+              <strong id="active-trips-count">—</strong>
+              <small>currently in progress</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label"><span>Registered devices</span><span class="stat-icon blue">▦</span></div>
+              <strong id="devices-count">—</strong>
+              <small>available QR devices</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label"><span>Total trips</span><span class="stat-icon amber">◎</span></div>
+              <strong id="total-trips-count">—</strong>
+              <small>all recorded trips</small>
+            </article>
+          </div>
+
+          <div class="panel-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">Live activity</p><h2>Active trips</h2></div>
+                <button class="text-button" data-go="trips">View all</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Trip</th><th>Device</th><th>Started</th><th>Status</th></tr></thead>
+                  <tbody id="active-trips-body">
+                    <tr><td colspan="4" class="empty">Sign in as an admin to view trips</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel quick-panel">
+              <p class="eyebrow">Quick action</p>
+              <h2>Register a device</h2>
+              <p>Generate a unique QR device code for a bike or vehicle.</p>
+              <form id="generate-qr-form" class="quick-form">
+                <label for="device-id">Device ID</label>
+                <input id="device-id" name="device_id" placeholder="BIKE-001" required />
+                <button type="submit" class="primary-button">Generate QR code</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="content hidden" id="trips-view">
+          <article class="panel full-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Trip records</p><h2>All trips</h2></div>
+              <button class="secondary-button" id="load-trips-button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Trip</th><th>User</th><th>Device</th><th>Started</th><th>Duration</th><th>Fare</th></tr></thead>
+                <tbody id="all-trips-body"><tr><td colspan="6" class="empty">Sign in to load trips</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="content hidden" id="devices-view">
+          <article class="panel full-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Fleet inventory</p><h2>Devices</h2></div>
+              <button class="secondary-button" id="add-device-button">Add device</button>
+            </div>
+            <div class="device-grid" id="devices-grid">
+              <div class="empty-card">Sign in to view registered devices</div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="login-dialog">
+      <form id="login-form" method="dialog">
+        <button type="button" class="dialog-close" id="login-close" aria-label="Close">×</button>
+        <p class="eyebrow">Cabit administration</p>
+        <h2>Sign in</h2>
+        <p class="dialog-copy">Use your administrator account to manage trips and devices.</p>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="admin@cabit.com" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        <button type="submit" class="primary-button">Sign in</button>
+        <p class="form-message" id="login-message" role="alert"></p>
+      </form>
+    </dialog>
+
+    <dialog id="qr-dialog">
+      <div class="qr-result">
+        <button type="button" class="dialog-close" id="qr-close" aria-label="Close">×</button>
+        <p class="eyebrow">Device registered</p>
+        <h2 id="qr-device-name">Device QR</h2>
+        <img id="qr-image" alt="Generated QR code" />
+        <code id="qr-value"></code>
+        <button type="button" class="secondary-button" id="qr-copy">Copy QR value</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

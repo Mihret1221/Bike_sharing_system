@@ -1,7 +1,5 @@
 
-# Cabit Backend
-
-Cabit Backend is a TypeScript/Express API for a QR-based transport and fare management system. It powers user registration and authentication, QR-driven trip lifecycle management, KYC verification, payment initiation, and administrative controls for a cab or ride service.
+Bike_sharing_system is a TypeScript/Express API for a QR-based transport and fare management system. It powers user registration and authentication, QR-driven trip lifecycle management, KYC verification, payment initiation, and administrative controls for a cab or ride service.
 
 The project is designed around a PostgreSQL + TypeORM data layer and exposes REST endpoints for both end users and internal administrators.
 

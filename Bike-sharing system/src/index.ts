@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 import cors from "cors";
 import helmet from "helmet";
 import cron from "node-cron";
+import path from "path";
+import { fileURLToPath } from "url";
 import { AppDataSource } from "./config/data-source.js";
 import { CleanupService } from "./services/cleanup.service.js";
 
@@ -13,20 +15,24 @@ dotenv.config();
 
 const app: Application = express();
 const PORT = process.env.PORT || 3000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.resolve(__dirname, "..");
 
 // Middleware
 app.use(helmet()); // Security headers
 app.use(cors()); // Enable CORS
 app.use(express.json()); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
+app.use(express.static(path.join(projectRoot, "public")));
 
-// Health check route
+// Web interface
 app.get("/", (req: Request, res: Response) => {
-  res.json({
-    message: "Cabit API Server",
-    status: "running",
-    timestamp: new Date().toISOString(),
-  });
+  res.sendFile(path.join(projectRoot, "public", "index.html"));
+});
+
+app.get("/user", (req: Request, res: Response) => {
+  res.sendFile(path.join(projectRoot, "public", "user.html"));
 });
 
 import authRoutes from "./routes/auth.routes.js";
