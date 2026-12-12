@@ -73,6 +73,8 @@ button { cursor: pointer; }
 .eyebrow { margin: 0 0 6px; color: #8a958f; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
 .topbar h1 { margin: 0; font-size: 30px; letter-spacing: -1.2px; }
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
+.portal-link { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 20px; display: inline-flex; align-items: center; color: var(--green-dark); background: white; font-size: 12px; font-weight: 800; text-decoration: none; }
+.portal-link:hover { border-color: #b7c8a8; background: #f7faF3; }
 .icon-button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: white; color: #66736d; font-size: 18px; }
 .admin-button { height: 44px; border: 1px solid var(--line); border-radius: 22px; display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 5px; background: white; color: var(--ink); font-weight: 700; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e8eedf; color: var(--green-dark); }
@@ -147,6 +149,6 @@ dialog::backdrop { background: rgba(7,18,13,.48); backdrop-filter: blur(4px); }
 @media (max-width: 680px) {
   .shell { display: block; }.sidebar { position: fixed; z-index: 10; inset: auto 0 0; width: 100%; height: 68px; padding: 8px 16px; flex-direction: row; justify-content: center; }
   .brand, .sidebar-status { display: none; }.nav { width: 100%; grid-template-columns: repeat(3, 1fr); }.nav-item { width: 100%; }.nav-item span:last-child { display: block; font-size: 11px; }
-  .main { padding-bottom: 68px; }.topbar { height: 90px; padding: 0 16px; }.topbar h1 { font-size: 24px; }.admin-button { width: 44px; padding: 4px; }.admin-button > span:last-child { display: none; }
+  .main { padding-bottom: 68px; }.topbar { height: 90px; padding: 0 16px; }.topbar h1 { font-size: 24px; }.admin-button { width: 44px; padding: 4px; }.admin-button > span:last-child { display: none; }.portal-link { padding: 0 9px; font-size: 10px; }
   .content { padding: 16px; }.stats-grid { grid-template-columns: 1fr; }.stat-card { min-height: 130px; }.panel-grid { margin-top: 12px; }
 }
