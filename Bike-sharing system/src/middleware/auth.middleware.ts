@@ -49,6 +49,10 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     return res.status(401).json({ error: "Token has been invalidated or expired" });
   }
 
+  if ((payload.role === "user") !== (activeToken.user_type === "user")) {
+    return res.status(401).json({ error: "Token type does not match the account" });
+  }
+
   req.user = payload;
   next();
 };
@@ -65,6 +69,12 @@ export const authorizeAdmin = (req: Request, res: Response, next: NextFunction) 
   next();
 };
 
+export const authorizeCustomer = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+  if (req.user.role !== "user") return res.status(403).json({ error: "Customer access required" });
+  next();
+};
+
 export const authorizeSuperAdmin = (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) {
     return res.status(401).json({ error: "Unauthorized" });
@@ -74,5 +84,15 @@ export const authorizeSuperAdmin = (req: Request, res: Response, next: NextFunct
     return res.status(403).json({ error: "Superadmin access required" });
   }
 
+  next();
+};
+
+export const authorizeMaintenance = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  if (req.user.role !== "maintenance" && req.user.role !== "admin" && req.user.role !== "superadmin") {
+    return res.status(403).json({ error: "Maintenance access required" });
+  }
   next();
 };

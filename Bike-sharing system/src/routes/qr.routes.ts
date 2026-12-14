@@ -6,6 +6,6 @@ const router = Router();
 
 // Only admins should be able to generate QR codes
 router.post("/generate", authenticate, authorizeAdmin, generateQr);
-router.get("/list", GetQrListPaginated);
+router.get("/list", authenticate, authorizeAdmin, GetQrListPaginated);
 
 export default router;

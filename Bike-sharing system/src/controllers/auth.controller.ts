@@ -9,6 +9,7 @@ import { generateToken } from "../utils/jwt.js";
 import { validateEmail, validatePassword, normalizePhoneNumber } from "../helpers/validator.js";
 import { MoreThan, LessThan } from "typeorm";
 import { ActiveToken } from "../models/active_token.model.js";
+import { recordActivity } from "../services/activity.service.js";
 
 const otpRepo = AppDataSource.getRepository(OtpLog);
 const userRepo = AppDataSource.getRepository(User);
@@ -19,6 +20,86 @@ const expiration = new Date();
 expiration.setMinutes(expiration.getMinutes() + 5);
 // Helper to generate 6-digit OTP
 export const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
+
+export const getMyProfile = async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  if (!userId || req.user?.role !== "user") return res.status(403).json({ error: "Customer access required" });
+  try {
+    const user = await userRepo.findOne({
+      where: { id: userId },
+      select: ["id", "name", "phone_number", "email", "gender", "date_of_birth", "address", "kyc_status", "created_at"],
+    });
+    if (!user) return res.status(404).json({ error: "User account is not active" });
+    return res.json({ user });
+  } catch (error) {
+    console.error("Get User Profile Error:", error);
+    return res.status(500).json({ error: "Unable to load profile" });
+  }
+};
+
+export const updateMyProfile = async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  if (!userId || req.user?.role !== "user") return res.status(403).json({ error: "Customer access required" });
+  const { name, email, address } = req.body ?? {};
+  if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
+    return res.status(400).json({ error: "Name must be between 2 and 100 characters" });
+  }
+  if (email !== undefined && (typeof email !== "string" || !validateEmail(email.trim()))) {
+    return res.status(400).json({ error: "A valid email address is required" });
+  }
+  let normalizedAddress: User["address"] | undefined;
+  if (address !== undefined) {
+    if (address !== null && (typeof address !== "object" || Array.isArray(address))) {
+      return res.status(400).json({ error: "Address must be an object or null" });
+    }
+    if (address !== null) {
+      const allowedKeys = ["zone", "kebele", "region", "woreda"];
+      const entries = Object.entries(address as Record<string, unknown>);
+      if (entries.some(([key, value]) => !allowedKeys.includes(key) || typeof value !== "string" || value.length > 120)) {
+        return res.status(400).json({ error: "Address contains unsupported fields or values" });
+      }
+      normalizedAddress = Object.fromEntries(entries) as User["address"];
+    } else {
+      normalizedAddress = null;
+    }
+  }
+  try {
+    const user = await AppDataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(User);
+      const current = await repo.findOne({ where: { id: userId }, lock: { mode: "pessimistic_write" } });
+      if (!current) return null;
+      if (email !== undefined) {
+        const duplicate = await repo.findOne({ where: { email: email.trim() } });
+        if (duplicate && duplicate.id !== current.id) return "Email is already in use";
+        current.email = email.trim();
+      }
+      if (name !== undefined) current.name = name.trim();
+      if (normalizedAddress !== undefined) current.address = normalizedAddress;
+      await repo.save(current);
+      await recordActivity(manager, req, "user.profile_updated", "user", current.id);
+      return current;
+    });
+    if (!user) return res.status(404).json({ error: "User account is not active" });
+    if (typeof user === "string") return res.status(409).json({ error: user });
+    return res.json({
+      message: "Profile updated",
+      user: {
+        id: user.id,
+        name: user.name,
+        phone_number: user.phone_number,
+        email: user.email,
+        address: user.address,
+        kyc_status: user.kyc_status,
+      },
+    });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && String(error.code) === "23505") {
+      return res.status(409).json({ error: "Email is already in use" });
+    }
+    console.error("Update User Profile Error:", error);
+    return res.status(500).json({ error: "Unable to update profile" });
+  }
+};
 
 
 // REGISTER - Create new user with email and password

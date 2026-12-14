@@ -33,6 +33,18 @@ export class Payment {
   @Column({ type: "varchar", length: 255, nullable: true })
   reference!: string | null;
 
+  @Column({ type: "varchar", length: 255, nullable: true })
+  provider_transaction_id!: string | null;
+
+  @Column({ type: "varchar", length: 1000, nullable: true })
+  checkout_url!: string | null;
+
+  @Column({ type: "varchar", length: 500, nullable: true })
+  failure_reason!: string | null;
+
+  @Column({ type: "timestamp", nullable: true })
+  verified_at!: Date | null;
+
   @CreateDateColumn({ type: "timestamp" })
   created_at!: Date;
 }

@@ -3,116 +3,78 @@ import { AppDataSource } from "../config/data-source.js";
 import { QrCode } from "../models/qr_codes.model.js";
 import QRCode from "qrcode";
 import { v4 as uuidv4 } from "uuid";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { Bike } from "../models/bikes.model.js";
+import { recordActivity } from "../services/activity.service.js";
 
 const qrRepo = AppDataSource.getRepository(QrCode);
 
 export const generateQr = async (req: Request, res: Response) => {
   try {
-    const { device_id, qr_value } = req.body;
-
-    if (!device_id) {
+    const deviceId = typeof req.body?.device_id === "string" ? req.body.device_id.trim() : "";
+    const suppliedValue = typeof req.body?.qr_value === "string" ? req.body.qr_value.trim() : "";
+    if (!deviceId || deviceId.length > 50) {
       return res.status(400).json({ error: "Device ID is required" });
     }
-
-    // Check if device already has a QR code
-    const existingQr = await qrRepo.findOne({ where: { device_id } });
-    if (existingQr) {
-      return res.status(400).json({ error: "Device already has a QR code registered" });
-    }
-
-    // Generate unique QR value if not provided
-    const finalQrValue = qr_value || uuidv4();
-
-    // Ensure qr_value is unique
-    const existingValue = await qrRepo.findOne({ where: { qr_value: finalQrValue } });
-    if (existingValue) {
-      return res.status(400).json({ error: "QR value already exists" });
-    }
-
-    // Create QR Code entity
-    const newQr = qrRepo.create({
-      device_id,
-      qr_value: finalQrValue,
-    });
-
-    await qrRepo.save(newQr);
-
-    // Generate QR Code Image (Data URL)
+    if (suppliedValue.length > 255) return res.status(400).json({ error: "QR value is too long" });
+    const finalQrValue = suppliedValue || uuidv4();
     const qrImage = await QRCode.toDataURL(finalQrValue);
-    saveQrImage(qrImage, finalQrValue);
+    const created = await AppDataSource.transaction(async (manager) => {
+      const bikeRepository = manager.getRepository(Bike);
+      if (await bikeRepository.findOne({ where: { bike_code: deviceId } })) {
+        return null;
+      }
+      const bike = await bikeRepository.save(bikeRepository.create({
+        bike_code: deviceId,
+        status: "available",
+        condition: "good",
+        category_id: null,
+        location: null,
+        latitude: null,
+        longitude: null,
+      }));
+      const qr = await manager.getRepository(QrCode).save(manager.getRepository(QrCode).create({
+        bike_id: bike.id,
+        device_id: deviceId,
+        qr_value: finalQrValue,
+        is_active: true,
+      }));
+      await recordActivity(manager, req, "bike.registered", "bike", bike.id, { bike_code: bike.bike_code, qr_id: qr.id });
+      return { bike, qr };
+    });
+    if (!created) return res.status(409).json({ error: "A bike with this device ID is already registered" });
+
     return res.status(201).json({
       message: "QR Code generated successfully",
-      device_id,
+      bike_id: created.bike.id,
+      device_id: created.bike.bike_code,
       qr_value: finalQrValue,
       qr_image: qrImage,
     });
 
   } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && String(error.code) === "23505") {
+      return res.status(409).json({ error: "Bike or QR value already exists" });
+    }
     console.error("Generate QR Error:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
 
-/**
- * Saves a base64-encoded Data URL as a PNG file.
- * Returns the absolute path of the saved file.
- * Throws an error if the dataUrl is invalid or missing Base64 data.
- */
-export const saveQrImage = (dataUrl: string, fileName: string): string => {
-  const parts = dataUrl.split(",");
-  if (parts.length !== 2) {
-    throw new Error("Invalid Data URL format: missing metadata or Base64 content.");
-  }
-  
-  const base64Data = parts[1];
-  
-  if (!base64Data) {
-      throw new Error("Data URL contains no Base64 content.");
-  }
-  const buffer = Buffer.from(base64Data, "base64");
-
-  const outputDir = path.resolve(__dirname, "../../public/qr"); 
-  
-  if (!fs.existsSync(outputDir)) {
-    fs.promises.mkdir(outputDir, { recursive: true });
-  }
-
-  const filePath = path.join(outputDir, `${fileName}.png`);
-
-
-  fs.promises.writeFile(filePath, buffer).then(() => {
-    console.log(`File saved to: ${filePath}`);
-  }).catch((error) => {
-    console.error("Error writing file:", error);
-  }); 
-    
-  
-  
-  return filePath;
-};
-
 
 export const GetQrListPaginated = async (req: Request, res: Response) => {
   try {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 20;
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 20));
     const skip = (page - 1) * limit;
 
-    const qrList = await qrRepo.find({
+    const [qrList, total] = await qrRepo.findAndCount({
+      where: { is_active: true },
       skip,
       take: limit,
       order: {
         created_at: "DESC",
       },
     });
-
-    const total = await qrRepo.count();
 
     return res.json({
       qrList,

@@ -16,6 +16,12 @@ export class Trip {
   @Column({ type: "varchar", length: 50 })
   device_id!: string;
 
+  @Column({ type: "int", nullable: true })
+  bike_id!: number | null;
+
+  @Column({ type: "varchar", length: 24, default: "active" })
+  status!: "active" | "awaiting_payment" | "completed" | "cancelled";
+
   @Column({ type: "timestamp" })
   start_time!: Date;
 

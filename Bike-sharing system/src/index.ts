@@ -54,6 +54,9 @@ import adminRoutes from "./routes/admin.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import qrRoutes from "./routes/qr.routes.ts";
 import userRoutes from "./routes/user.routes.js";
+import bikeRoutes from "./routes/bike.routes.js";
+import maintenanceRoutes from "./routes/maintenance.routes.js";
+import notificationRoutes from "./routes/notification.routes.js";
 
 // ...
 
@@ -65,6 +68,9 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/qr", qrRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/bikes", bikeRoutes);
+app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // 404 handler
 app.use((req: Request, res: Response) => {

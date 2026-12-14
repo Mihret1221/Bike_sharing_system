@@ -11,6 +11,12 @@ export class QrCode {
   @Column({ type: "varchar", length: 50 })
   device_id!: string; 
 
+  @Column({ type: "int", nullable: true })
+  bike_id!: number | null;
+
+  @Column({ type: "boolean", default: true })
+  is_active!: boolean;
+
   @CreateDateColumn({ type: "timestamp" })
   created_at!: Date;
 }

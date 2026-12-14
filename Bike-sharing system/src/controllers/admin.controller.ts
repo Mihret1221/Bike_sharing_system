@@ -27,9 +27,9 @@ export const registerAdmin = async (req: Request, res: Response) => {
     }
 
     // Validate role
-    const validRoles = ["admin", "subadmin", "superadmin"];
+    const validRoles = ["admin", "subadmin", "superadmin", "maintenance"];
     if (role && !validRoles.includes(role)) {
-      return res.status(400).json({ error: "Invalid role. Must be admin, subadmin, or superadmin" });
+      return res.status(400).json({ error: "Invalid role. Must be admin, subadmin, superadmin, or maintenance" });
     }
 
     const existingAdmin = await adminRepo.findOne({ where: { email } });

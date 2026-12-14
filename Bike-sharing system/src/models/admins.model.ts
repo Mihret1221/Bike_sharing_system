@@ -14,10 +14,10 @@ export class Admin{
   password_history!: string[] | null;
     @Column({ 
     type: "enum", 
-    enum: ["admin", "subadmin" , "superadmin"],
+      enum: ["admin", "subadmin", "superadmin", "maintenance"],
     default: "admin"
   })
-    role!: "admin" | "subadmin" | "superadmin";
+      role!: "admin" | "subadmin" | "superadmin" | "maintenance";
 
     @CreateDateColumn({ type: "timestamp" })
     created_at!: Date;
